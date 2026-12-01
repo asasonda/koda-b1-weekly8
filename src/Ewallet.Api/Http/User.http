@@ -1,17 +1,42 @@
 @base = http://localhost:5256
 
+### Login customer
+# @name loginCustomer
+POST {{base}}/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "zakky@gmail.com",
+    "password": "Seed@12345"
+}
+
+### Login admin
+# @name loginAdmin
+POST {{base}}/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "afif@gmail.com",
+    "password": "Seed@12345"
+}
+
 ### get
 GET {{base}}/api/users
 Accept: application/json
+Authorization: Bearer {{loginAdmin.response.body.accessToken}}
 
 ### get
 GET {{base}}/api/users/2
 Accept: application/json
+Authorization: Bearer {{loginAdmin.response.body.accessToken}}
 
 ### post
 POST {{base}}/api/users
 Accept: application/json
 Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.accessToken}}
 
 {
     "username" : "Magna",
@@ -25,6 +50,7 @@ Content-Type: application/json
 PUT {{base}}/api/users/11
 Accept: application/json
 Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.accessToken}}
 
 {
     "username" : "yamiiiiii",

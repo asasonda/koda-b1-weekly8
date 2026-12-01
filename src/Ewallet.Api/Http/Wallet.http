@@ -1,24 +1,51 @@
 @base = http://localhost:5256
+@key = 6aead8c7-0485-4101-b8c0-a73e0a226cc6
 
 ### Get Wallet
-GET {{base}}/api/wallets/1
-Accept: application/json
+# GET {{base}}/api/wallets/1
+# Accept: application/json
 
-### topup
-POST {{base}}/api/wallets/3/topups
-Accept: application/json
+### Login customer
+# @name loginCustomer
+POST {{base}}/api/auth/login
 Content-Type: application/json
+Accept: application/json
 
 {
-    "paymentMethodId" : 1,
-    "amount" : 53000
+    "email": "zakky@gmail.com",
+    "password": "Seed@12345"
+}
+
+### Login admin
+# @name loginAdmin
+POST {{base}}/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "Andika@gmail.com",
+    "password": "Andika123@@"
+}
+
+
+### topup
+POST {{base}}/api/wallets/4/topups
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{loginCustomer.response.body.accessToken}}
+Idempotency-Key: {{key}}
+
+{
+    "paymentMethodId" : 2,
+    "amount" : 29000
 }
 
 ### Get Topup
 GET {{base}}/api/wallets/3/topups/detail
 Accept: application/json
+Authorization: Bearer {{loginCustomer.response.body.accessToken}}
 
 
 ### confirm pembayaran
-PATCH {{base}}/api/wallets/1/topups/confirm
+PATCH {{base}}/api/wallets/2/topups/confirm
 Accept: application/json

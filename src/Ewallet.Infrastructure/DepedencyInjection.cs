@@ -1,4 +1,5 @@
 using Ewallet.Api.Seeding;
+using Ewallet.Application.Abstraction.Persistence;
 using Ewallet.Application.Repositories;
 using Ewallet.Application.Services;
 using Ewallet.Infrastructure.Identity;
@@ -15,7 +16,7 @@ public static class DepedencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("EwalletWeekly7") ?? throw new InvalidOperationException("connection belum diconfigurasi");
+        var connectionString = configuration.GetConnectionString("EwalletWeekly8") ?? throw new InvalidOperationException("connection belum diconfigurasi");
 
         services.AddDbContext<AppDbContext>(options =>
         {
@@ -39,6 +40,7 @@ public static class DepedencyInjection
         services.AddScoped<ITopUpRequest, EfTopUpRequestRespository>();
         services.AddScoped<ITransferRepository, EfTransferRepository>();
         services.AddScoped<IWalletHistoryRepository, EfWalletHistoryRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddIdentityCore<AppUser>(options =>
         {

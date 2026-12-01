@@ -15,20 +15,10 @@ public sealed class EfTransferRepository : ITransferRepository
     }
     public async Task<bool> TransferAsync(Transactions transactions, WalletMutations senderMutation, WalletMutations receiverMutation, CancellationToken cancellationToken)
     {
-        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
-        try
-        {
-            _db.Transactions.Add(transactions);
-            _db.WalletMutations.Add(senderMutation);
-            _db.WalletMutations.Add(receiverMutation);
-            await _db.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return true;
-        }
-        catch
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            throw;
-        }
+
+        _db.Transactions.Add(transactions);
+        _db.WalletMutations.Add(senderMutation);
+        _db.WalletMutations.Add(receiverMutation);
+        return true;
     }
 }

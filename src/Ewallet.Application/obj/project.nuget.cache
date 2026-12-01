@@ -1,8 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "Jl08vjy4Ws8=",
+  "dgSpecHash": "XO7p3mhvvcQ=",
   "success": true,
   "projectFilePath": "D:\\koda\\NetCore\\koda-b1-weekly8\\src\\Ewallet.Application\\Ewallet.Application.csproj",
-  "expectedPackageFiles": [],
+  "expectedPackageFiles": [
+    "C:\\Users\\user\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.14\\microsoft.extensions.dependencyinjection.abstractions.10.0.14.nupkg.sha512",
+    "C:\\Users\\user\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\10.0.14\\microsoft.extensions.logging.abstractions.10.0.14.nupkg.sha512"
+  ],
   "logs": []
 }

@@ -1,3 +1,4 @@
+using Ewallet.Application.Common;
 using Ewallet.Application.DTOs;
 
 namespace Ewallet.Application.Services;

@@ -1,12 +1,14 @@
 using Ewallet.Application.DTOs;
 using Ewallet.Application.Services;
+using KodaStore.Application.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ewallet.Api.Controllers;
 
 [ApiController]
 [Route("api/payment-method")]
-
+[Authorize(Policy = AppPolicies.CanManageUser)]
 public sealed class PaymentMethodController : ControllerBase
 {
     private readonly IPaymentMethodServices _services;

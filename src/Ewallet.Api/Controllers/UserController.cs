@@ -1,12 +1,14 @@
 using Ewallet.Application.DTOs;
 using Ewallet.Application.Services;
+using KodaStore.Application.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ewallet.Api.Controllers;
 
 [ApiController]
 [Route("/api/users")]
-
+[Authorize(Policy = AppPolicies.CanManageUser)]
 public sealed class UserController : ControllerBase
 {
     private readonly IUserServices _service;
@@ -34,7 +36,5 @@ public sealed class UserController : ControllerBase
         var users = await _service.GetByUserIdAsync(id, cancellationToken);
         return users is null ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Data tidak ditemukan") : Ok(users);
     }
-
-    
 
 }

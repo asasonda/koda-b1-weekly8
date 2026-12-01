@@ -31,9 +31,11 @@ public sealed class EfUserRepository : IUserRepository
     }
 
     public async Task<IReadOnlyList<UserResponse>> GetAllAsync(CancellationToken cancellationToken)
-    {
-
-        return await _db.Users.AsNoTracking().Select(u => new UserResponse(
+    {   
+        return await _db.Users
+        .AsNoTracking()
+        .Where(u => _db.UserRoles.Any(ur => ur.UserId == u.Id && _db.Roles.Any(r => r.Id == ur.RoleId && r.Name == "CUSTOMER")))
+        .Select(u => new UserResponse(
             u.Id,
             u.UserName!,
             u.FullName,
@@ -56,7 +58,9 @@ public sealed class EfUserRepository : IUserRepository
 
     public async Task<UserResponse?> GetByIdAsync(long id, CancellationToken cancellationToken)
     {
-        return await _db.Users.AsNoTracking().Where(u => u.Id == id).Select(u => new UserResponse(
+        return await _db.Users.AsNoTracking()
+        .Where(u => u.Id == id && _db.UserRoles.Any(ur => ur.UserId == u.Id && _db.Roles.Any(r => r.Id == ur.RoleId && r.Name == "CUSTOMER")))
+        .Select(u => new UserResponse(
             u.Id,
             u.UserName!,
             u.FullName,

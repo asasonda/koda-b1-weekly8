@@ -1,5 +1,29 @@
-@base = http://localhost:5256
+@baseUrl = http://localhost:5256
+
+
+### Login customer
+# @name loginCustomer
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "zakky@gmail.com",
+    "password": "Seed@12345"
+}
+
+### Login admin
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "Andika@gmail.com",
+    "password": "Andika123@@"
+}
 
 ### get
-GET {{base}}/api/payment-method
+GET {{baseUrl}}/api/payment-method
 Accept: application/json
+Authorization: Bearer {{loginAdmin.response.body.accessToken}}

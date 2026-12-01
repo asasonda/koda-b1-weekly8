@@ -1,18 +1,23 @@
 using Ewallet.Application.DTOs;
 using Ewallet.Application.Services;
+using KodaStore.Application.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ewallet.Api.Controllers;
 
 [ApiController]
 [Route("api/transfer")]
+[Authorize(Policy = AppPolicies.CanManageWallet)]
 public sealed class TransferController : ControllerBase
 {
     private readonly ITransferService _service;
+    private readonly ILogger<TransferController> _logger;
 
-    public TransferController(ITransferService service)
+    public TransferController(ITransferService service, ILogger<TransferController> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     [HttpPost]

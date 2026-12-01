@@ -36,6 +36,6 @@ public class UnitOfWork(AppDbContext db, ILogger<UnitOfWork> logger) : IUnitOfWo
     {
         public Task CommitAsync(CancellationToken cancellationToken) => transaction.CommitAsync(cancellationToken);
         public Task Rollback(CancellationToken cancellationToken) => transaction.RollbackAsync(cancellationToken);
-        public ValueTask DisposeAsyn() => transaction.DisposeAsync();
+        public ValueTask DisposeAsync() => transaction.DisposeAsync();
     }
 }

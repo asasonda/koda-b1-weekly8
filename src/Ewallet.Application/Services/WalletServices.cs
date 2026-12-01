@@ -33,7 +33,7 @@ public sealed class WalletServices : IWalletServices
         );
     }
 
-    public async Task<TransactionsTopUp?> TopUpAsync(long walletId, TopUpRequest request, CancellationToken cancellationToken)
+    public async Task<TransactionsTopUp?> TopUpAsync(long walletId, TopUpRequest request, long userId, Guid idempotencyKey, CancellationToken cancellationToken)
     {
         if(request.Amount <= 0)
         {
@@ -77,12 +77,7 @@ public sealed class WalletServices : IWalletServices
             null
         );
 
-        var created = await _repository.CreateTopUp(transaction, topUp, cancellationToken);
-
-        if (!created)
-        {
-            return null;
-        }
+        var created = await _repository.CreateTopUp(transaction, topUp, userId, idempotencyKey, cancellationToken);
 
         return new TransactionsTopUp(
             transaction.Id,

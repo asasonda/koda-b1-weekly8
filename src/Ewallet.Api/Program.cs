@@ -7,6 +7,7 @@ using Ewallet.Infrastructure;
 using Ewallet.Infrastructure.Identity;
 using Ewallet.Infrastructure.Persistence;
 using Ewallet.Infrastructure.Seeding;
+using KodaStore.Api.Middleware;
 using KodaStore.Application.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -30,9 +31,9 @@ builder.Services.AddProblemDetails(
     {
         option.CustomizeProblemDetails = context =>
         {
-            context.ProblemDetails.Instance ??= context.HttpContext.Request.Path.Value;
-
-            context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+            context.ProblemDetails.Extensions["CorrelationId"] = context.HttpContext.TraceIdentifier;
+            // context.ProblemDetails.Instance ??= context.HttpContext.Request.Path.Value;
+            // context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
         };
     }
 );
@@ -91,6 +92,7 @@ builder.Services.AddCors(option =>
         policy.WithOrigins(allowedOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod()
+        .WithExposedHeaders(CorrelationIdMiddleware.HeaderName)
         .AllowCredentials();
     });
 });
@@ -197,8 +199,6 @@ using (var scope = app.Services.CreateScope())
     );
 }
 
-app.UseExceptionHandler();
-
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
@@ -216,6 +216,10 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<RequestTimingMiddleware>();
+
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseRouting();
 

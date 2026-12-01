@@ -6,7 +6,7 @@ public interface IUnitOfWork
     Task<IUnitOfWorkTransaction> BeginTrasactionAsync(CancellationToken cancellationToken);
 }
 
-public interface IUnitOfWorkTransaction
+public interface IUnitOfWorkTransaction : IAsyncDisposable
 {
     Task CommitAsync(CancellationToken cancellationToken);
     Task Rollback(CancellationToken cancellationToken);

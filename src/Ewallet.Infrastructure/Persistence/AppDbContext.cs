@@ -1,4 +1,5 @@
 using Ewallet.Infrastructure.Identity;
+using Ewallet.Infrastructure.Persistence.Entities;
 using EWallet.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -20,6 +21,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<long>
     public DbSet<TopUpRequests> TopUpRequests => Set<TopUpRequests>();
     public DbSet<AuditLogs> AuditLogs => Set<AuditLogs>();
     public DbSet<RefreshToken> RefreshToken => Set<RefreshToken>();
+    public DbSet<TransactionIdempotensiRequest> TransactionIdempotensiRequest => Set<TransactionIdempotensiRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -411,6 +413,22 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<long>
 
             entity.HasIndex(i => i.ActorUserId);
             entity.HasIndex(i => i.CreatedAtUtc).IsDescending();
+        });
+
+        modelBuilder.Entity<TransactionIdempotensiRequest>(entity =>
+        {
+            entity.ToTable("TransactionIdempotensiRequest", "dbo");
+            entity.HasKey(x => new
+            {
+                x.UserId,
+                x.Key
+            });
+            entity.Property(x => x.RequestHash).IsRequired().IsUnicode().IsRequired();
+            entity.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            entity.Property(x => x.CreatedAtUtc).HasColumnType("datetimeoffset");
+            entity.Property(x => x.CompleteAtUtc).HasColumnType("datetimeoffset");
+
+            entity.HasIndex(x => x.CreatedAtUtc);
         });
     }
 }

@@ -547,3 +547,4 @@ D:\koda\NetCore\koda-b1-weekly8\src\Ewallet.Api\obj\Debug\net10.0\swae.build.ex.
 D:\koda\NetCore\koda-b1-weekly8\src\Ewallet.Api\obj\Debug\net10.0\Ewallet..24F51550.Up2Date
 D:\koda\NetCore\koda-b1-weekly8\src\Ewallet.Api\obj\Debug\net10.0\Ewallet.Api.genruntimeconfig.cache
 D:\koda\NetCore\koda-b1-weekly8\src\Ewallet.Api\obj\Debug\net10.0\ref\Ewallet.Api.dll
+D:\koda\NetCore\koda-b1-weekly8\src\Ewallet.Api\obj\Debug\net10.0\Ewallet.Api.sourcelink.json

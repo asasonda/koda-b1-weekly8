@@ -5,10 +5,10 @@ POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
 {
-    "username": "andiii",
-    "fullname": "Andika W",
-    "email": "andika@gmail.com",
-    "password": "Andika123@@",
+    "username": "abdul",
+    "fullname": "Abdul W",
+    "email": "abdul@gmail.com",
+    "password": "Abdul123@@",
     "phoneNumber": "081345671221"
 }
 
@@ -17,8 +17,8 @@ POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-    "email": "andika@gmail.com",
-    "password": "Andika123@@"
+    "email": "abdul@gmail.com",
+    "password": "Abdul123@@"
 }
 
 
@@ -40,8 +40,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-    "email": "Andika@gmail.com",
-    "password": "Andika123@@"
+    "email": "afif@gmail.com",
+    "password": "Seed@12345"
 }
 
 ### get wallet CUSTOMER

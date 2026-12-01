@@ -5,7 +5,7 @@ namespace Ewallet.Application.Services;
 public interface IWalletServices
 {
     Task<WalletResponse?> GetByIdWalletAsync(long id, CancellationToken cancellationToken);
-    Task<TransactionsTopUp?> TopUpAsync(long id, TopUpRequest request, CancellationToken cancellationToken);
+    Task<TransactionsTopUp?> TopUpAsync(long id, TopUpRequest request, long userId, Guid idempotencyKey, CancellationToken cancellationToken);
     
     // Task<PaymentMethodResponse?> GetByIdTopUp(long id, CancellationToken cancellationToken);
 

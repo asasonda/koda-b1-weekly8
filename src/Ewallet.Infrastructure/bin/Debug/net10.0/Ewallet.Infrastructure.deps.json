@@ -1088,7 +1088,8 @@
       },
       "Ewallet.Application/1.0.0": {
         "dependencies": {
-          "EWallet.Domain": "1.0.0"
+          "EWallet.Domain": "1.0.0",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.14"
         },
         "runtime": {
           "Ewallet.Application.dll": {

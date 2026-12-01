@@ -1,5 +1,8 @@
+using System.IdentityModel.Tokens.Jwt;
 using Ewallet.Application.DTOs;
 using Ewallet.Application.Services;
+using KodaStore.Application.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ewallet.Api.Controllers;
@@ -25,19 +28,38 @@ public sealed class WalletController : ControllerBase
         var wallets = await _service.GetByIdWalletAsync(id, cancellationToken);
         return wallets is null ? Problem(statusCode: StatusCodes.Status404NotFound, title:"Data tidak ditemukan") : Ok(wallets);
     }
-
-
     
+
     [HttpPost("{walletId}/topups")]
+    [Authorize(Policy = AppPolicies.CanManageWallet)]
     [ProducesResponseType(typeof(TransactionsTopUp), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> TopUp([FromRoute] long walletId, [FromBody] TopUpRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> TopUp([FromRoute] long walletId, [FromBody] TopUpRequest request, [FromHeader(Name = "Idempotency-Key")] string? rawKey , CancellationToken cancellationToken)
     {
+
+        if (!Guid.TryParse(rawKey, out var idempotencyKey) || idempotencyKey == Guid.Empty)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid Idempotency-Key",
+                Detail = "Idempotency-Key wajib berupa GUID.",
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
+
+        var subject = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+        if (!long.TryParse(subject, out var userId))
+        {
+            return Unauthorized();
+        }
+
         try
         {
-            var result = await _service.TopUpAsync(walletId, request, cancellationToken);
+            var result = await _service.TopUpAsync(walletId, request, userId, idempotencyKey, cancellationToken);
+
+
             if (result is null)
             {
                 return Problem(

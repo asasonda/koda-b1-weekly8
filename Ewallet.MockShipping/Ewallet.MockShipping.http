@@ -1,0 +1,5 @@
+@base = http://localhost:5049
+
+GET {{base}}/shipping/quote?scenario=transient
+Accept: application/json
+

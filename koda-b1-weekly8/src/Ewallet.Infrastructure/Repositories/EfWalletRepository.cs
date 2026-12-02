@@ -32,7 +32,6 @@ public sealed class EfWalletRepository : IWalletRepository
         return true;
     }
 
-    
     public async Task<TransactionsTopUp> CreateTopUp(
         Transactions transactions,
         TopUpRequests topUpRequests,

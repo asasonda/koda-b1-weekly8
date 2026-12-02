@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:5256
 
 ### Normal Request
-GET {{baseUrl}}/api/v1/demo/shipping?scenario=normal
+GET {{baseUrl}}/api/v1/demo/shipping?scenario=transient
 Accept: application/json

@@ -220,14 +220,12 @@ if (builder.Environment.IsDevelopment())
         option.Retry.UseJitter = true;
         option.Retry.DisableForUnsafeHttpMethods();
 
-        
         option.CircuitBreaker.FailureRatio = 0.5;
         option.CircuitBreaker.MinimumThroughput = 4;
         option.CircuitBreaker.SamplingDuration =
             TimeSpan.FromSeconds(20);
         option.CircuitBreaker.BreakDuration =
             TimeSpan.FromSeconds(10);
-
 
     });
 }

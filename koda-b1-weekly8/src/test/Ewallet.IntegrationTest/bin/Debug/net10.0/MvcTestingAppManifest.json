@@ -1,0 +1,6 @@
+{
+  "Ewallet.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\Ewallet.Api",
+  "Ewallet.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\Ewallet.Application",
+  "EWallet.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\EWallet.Domain",
+  "Ewallet.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\Ewallet.Infrastructure"
+}

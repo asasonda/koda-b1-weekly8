@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EWallet.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+88a967319489a324e0f06ebcecce7cf81f1113cb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5d4c0c2bdb108494e1d70722fa840c56f8defe60")]
 [assembly: System.Reflection.AssemblyProductAttribute("EWallet.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EWallet.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

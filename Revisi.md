@@ -538,16 +538,6 @@ if (!result.IsSuccess)
 return Ok(result.Value);
 ```
 
-### Benefits
-
-- Mengurangi penggunaan Exception untuk kondisi bisnis yang sudah diperkirakan.
-- Memisahkan Business Logic dari HTTP Response.
-- Membuat hasil operasi service lebih konsisten.
-- Mempermudah proses Unit Testing.
-- Memudahkan maintenance dan pengembangan aplikasi.
-
----
-
 ## Unit Testing
 
 Unit Testing digunakan untuk menguji setiap bagian aplikasi secara terpisah guna memastikan business logic berjalan sesuai dengan yang diharapkan.

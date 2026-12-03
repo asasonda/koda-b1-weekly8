@@ -41,7 +41,6 @@ public class TopUpEndpointTests : IClassFixture<EwalletApiFactory>, IDisposable
     _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
   }
 
-  // AUTHENTICATION: Tanpa Token
   [Fact]
   public async Task CreateTopUp_WithoutToken_ShouldReturn401Unauthorized()
   {
@@ -61,7 +60,6 @@ public class TopUpEndpointTests : IClassFixture<EwalletApiFactory>, IDisposable
     Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
   }
 
-  // AUTHENTICATION: Signature Token Tidak Valid
   [Fact]
   public async Task CreateTopUp_WithInvalidTokenSignature_ShouldReturn401Unauthorized()
   {
@@ -87,7 +85,6 @@ public class TopUpEndpointTests : IClassFixture<EwalletApiFactory>, IDisposable
     Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
   }
 
-  // VALIDATION / BAD REQUEST: Amount Tidak Valid
   [Fact]
   public async Task CreateTopUp_WhenAmountInvalid_ShouldReturn400WithProblemDetails()
   {
@@ -120,7 +117,6 @@ public class TopUpEndpointTests : IClassFixture<EwalletApiFactory>, IDisposable
     Assert.True(json.RootElement.TryGetProperty("traceId", out _));
   }
 
-  // DATABASE MISS & CORRELATION ID
   [Fact]
   public async Task GetTopUp_WhenTopUpNotFound_ShouldReturn404WithProblemDetailsAndCorrelationId()
   {
@@ -150,7 +146,6 @@ public class TopUpEndpointTests : IClassFixture<EwalletApiFactory>, IDisposable
     Assert.False(string.IsNullOrWhiteSpace(actualCorrelationId));
   }
 
-  // HAK AKSES PENGGUNA: User Lain Tidak Boleh Mengakses TopUp Milik User Lain
   [Fact]
   public async Task GetTopUp_WhenAccessingAnotherUsersTopUp_ShouldReturn403Or404()
   {
@@ -177,7 +172,6 @@ public class TopUpEndpointTests : IClassFixture<EwalletApiFactory>, IDisposable
     // Act
     using var response = await _client.GetAsync($"/api/wallets/{topUp.WalletId}/topups/{topUp.Id}");
 
-    // Assert (sesuaikan apakah API mengembalikan 403 Forbidden atau 404 NotFound)
     Assert.True(
       response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound,
       $"Expected 403 or 404, but got {(int)response.StatusCode} ({response.StatusCode})."

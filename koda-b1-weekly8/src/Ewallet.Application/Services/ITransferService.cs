@@ -5,5 +5,5 @@ namespace Ewallet.Application.Services;
 
 public interface ITransferService
 {
-    Task<TransactionsTransferResponse?> TransferAsync(TransferRequest request, CancellationToken cancellationToken);
+    Task<Result<TransactionsTransferResponse>> TransferAsync(TransferRequest request, CancellationToken cancellationToken);
 }

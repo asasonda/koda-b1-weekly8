@@ -2,6 +2,7 @@ using Ewallet.Application.DTOs;
 using EWallet.Domain.Entities;
 using Ewallet.Application.Repositories;
 using Ewallet.Application.DTOs.Dashboard;
+using Ewallet.Application.Common;
 
 namespace Ewallet.Application.Services;
 
@@ -48,14 +49,27 @@ public sealed class UserServices : IUserServices
         return await _repository.GetAllAsync(cancellationToken);
     }
 
-    public async Task<UserResponse?> GetByUserIdAsync(long id, CancellationToken cancellationToken)
+    public async Task<Result<UserResponse>> GetByUserIdAsync(long id, CancellationToken cancellationToken)
     {
-        return await _repository.GetByIdAsync(id, cancellationToken);
+        if(id <= 0) throw new ArgumentException("User ID tidak valid");
+
+        var user = await _repository.GetByIdAsync(id, cancellationToken);
+        if(user is null)
+        {
+            return Result<UserResponse>.Failure(ResultErrorType.NotFound, "User tidak ditemukan");
+        }
+        return Result<UserResponse>.Success(user);
     }
 
-    public Task<UserResponseDashboard?> GetDashboardAsync(long appUserId, CancellationToken cancellationToken = default)
+    public async Task<Result<UserResponseDashboard>> GetDashboardAsync(long appUserId, CancellationToken cancellationToken = default)
     {
-        return _repository.GetDashboardAsync(appUserId,cancellationToken);
+        var dashboard = await _repository.GetDashboardAsync(appUserId,cancellationToken);
+        if(dashboard is null)
+        {
+            return Result<UserResponseDashboard>.Failure(ResultErrorType.NotFound, "Data dashboard tidak ditemukan");
+        }
+
+        return Result<UserResponseDashboard>.Success(dashboard);
     }
 
 }

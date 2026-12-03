@@ -23,13 +23,14 @@ public sealed class TransferService : ITransferService
         _logger = logger;
         _unitOfWork = unitOfWork;
     }
-    public async Task<TransactionsTransferResponse?> TransferAsync(TransferRequest request, CancellationToken cancellationToken)
+    public async Task<Result<TransactionsTransferResponse>> TransferAsync(TransferRequest request, CancellationToken cancellationToken)
     {
         _logger.LogDebug("Transfer wallet {SenderWalletId} {ReceiverWalletId}", request.SenderWalletId, request.ReceiverWalletId);
         if (request.SenderWalletId == request.ReceiverWalletId)
         {
             _logger.LogInformation("Failed tranfer ke diri sendiri: {SenderWalletId} {ReceiverWalletId}", request.SenderWalletId, request.ReceiverWalletId);
-            throw new InvalidOperationException("Tidak dapat transfer ke wallet sendiri");
+            // throw new InvalidOperationException("Tidak dapat transfer ke wallet sendiri");
+            return Result<TransactionsTransferResponse>.Failure(ResultErrorType.Conflict, "Tidak dapat transfer ke wallet sendiri");
         }
 
         if (request.Amount <= 0)
@@ -37,9 +38,7 @@ public sealed class TransferService : ITransferService
             _logger.LogInformation("Nominal transfer tidak valid: {Amount}", request.Amount);
             throw new ArgumentException("Nominal transfer harus lebih dari 0");
         }
-
-
-
+        
         await using var tx = await _unitOfWork.BeginTrasactionAsync(cancellationToken);
         try
         {
@@ -48,12 +47,16 @@ public sealed class TransferService : ITransferService
 
             if (sender is null || receiver is null)
             {
-                return null;
+                // return null;
+                await tx.Rollback(cancellationToken);
+                return Result<TransactionsTransferResponse>.Failure(ResultErrorType.NotFound, "wallet pengguna atau penerima tidak ditemukan");
             }
 
             if (sender.Balance < request.Amount)
             {
-                throw new InvalidOperationException("Saldo tidak mencukupi");
+                // throw new InvalidOperationException("Saldo tidak mencukupi");
+                await tx.Rollback(cancellationToken);
+                return Result<TransactionsTransferResponse>.Failure(ResultErrorType.NotFound, "saldo tidak mencukupi");
             }
 
             var cekReference = await _repoTransaction.GetReferenceNo(cancellationToken);
@@ -110,19 +113,24 @@ public sealed class TransferService : ITransferService
             await tx.CommitAsync(cancellationToken);
 
             _logger.LogInformation("Transfer berhasil dengan reference {ReferenceNo}", referenceNo);
-
-            return new TransactionsTransferResponse(
-                transaction.Id,
-                referenceNo,
-                transaction.SenderWalletId,
-                transaction.ReceiverWalletId,
-                transaction.Type,
-                transaction.Amount,
-                transaction.Status,
-                transaction.CreatedAtUtc,
-                transaction.CompletedAtUtc
+            return Result<TransactionsTransferResponse>.Success(
+                new TransactionsTransferResponse(
+                    transaction.Id,
+                    referenceNo,
+                    transaction.SenderWalletId,
+                    transaction.ReceiverWalletId,
+                    transaction.Type,
+                    transaction.Amount,
+                    transaction.Status,
+                    transaction.CreatedAtUtc,
+                    transaction.CompletedAtUtc
+                )
             );
             
+        }
+        catch(TransactionConflictException ex)
+        {
+            return Result<TransactionsTransferResponse>.Failure(ResultErrorType.Conflict, ex.Message);
         }
         catch
         {

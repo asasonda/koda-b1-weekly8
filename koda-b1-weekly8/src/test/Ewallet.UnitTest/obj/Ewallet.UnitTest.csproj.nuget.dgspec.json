@@ -1,7 +1,7 @@
 {
   "format": 1,
   "restore": {
-    "d:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\Ewallet.UnitTest.csproj": {}
+    "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\Ewallet.UnitTest.csproj": {}
   },
   "projects": {
     "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\Ewallet.Application\\Ewallet.Application.csproj": {
@@ -684,14 +684,14 @@
         }
       }
     },
-    "d:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\Ewallet.UnitTest.csproj": {
+    "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\Ewallet.UnitTest.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "d:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\Ewallet.UnitTest.csproj",
+        "projectUniqueName": "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\Ewallet.UnitTest.csproj",
         "projectName": "Ewallet.UnitTest",
-        "projectPath": "d:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\Ewallet.UnitTest.csproj",
+        "projectPath": "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\Ewallet.UnitTest.csproj",
         "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
-        "outputPath": "d:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\obj\\",
+        "outputPath": "D:\\koda\\NetCore\\koda-b1-weekly8\\koda-b1-weekly8\\src\\test\\Ewallet.UnitTest\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config"

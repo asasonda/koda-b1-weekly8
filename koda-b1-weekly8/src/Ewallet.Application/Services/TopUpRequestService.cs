@@ -1,6 +1,7 @@
 using Ewallet.Application.DTOs;
 using EWallet.Domain.Entities;
 using Ewallet.Application.Repositories;
+using Ewallet.Application.Common;
 
 namespace Ewallet.Application.Services;
 
@@ -13,8 +14,10 @@ public sealed class TopUpRequestService : ITopUpRequestServices
         _repository = repository;
     }
 
-    public async Task<TopUpResponse?> ConfirmTopUpAsync(long id, CancellationToken cancellationToken)
+    public async Task<Result<TopUpResponse>> ConfirmTopUpAsync(long id, CancellationToken cancellationToken)
     {
+        if(id <= 0) throw new ArgumentException("Id Tidak valid");
+
         var confirm = await _repository.ConfirmAsync(id, cancellationToken);
 
         if (!confirm)
@@ -23,8 +26,12 @@ public sealed class TopUpRequestService : ITopUpRequestServices
         }
 
         var topUp = await _repository.GetByIdTopUp(id, cancellationToken);
+        if(topUp is null)
+        {
+            return Result<TopUpResponse>.Failure(ResultErrorType.NotFound, "TopUp tidak dapat dikonfirmasi");
+        }
 
-        return new TopUpResponse(
+        return Result<TopUpResponse>.Success(new TopUpResponse(
             topUp.Id,
             topUp.TransactionId,
             topUp.WalletId,
@@ -37,10 +44,10 @@ public sealed class TopUpRequestService : ITopUpRequestServices
             topUp.Status,
             topUp.CreatedAtUtc,
             topUp.ExpiresAtUtc
-        );
+        ));
     }
 
-    public async Task<TopUpResponse?> GetByWalletIdTopUpAsync(long walletId, CancellationToken cancellationToken)
+    public async Task<Result<TopUpResponse>> GetByWalletIdTopUpAsync(long walletId, CancellationToken cancellationToken)
     {
         if(walletId <= 0)
         {
@@ -50,10 +57,11 @@ public sealed class TopUpRequestService : ITopUpRequestServices
         var topUp = await _repository.GetByWalledIdTopUp(walletId,cancellationToken);
         if(topUp is null)
         {
-            return null;
+            // return null;
+            return Result<TopUpResponse>.Failure(ResultErrorType.NotFound, "Data topUp tidak ditemukan");
         }
 
-        return new TopUpResponse(
+        return Result<TopUpResponse>.Success(new TopUpResponse(
             topUp.Id,
             topUp.TransactionId,
             topUp.WalletId,
@@ -66,6 +74,6 @@ public sealed class TopUpRequestService : ITopUpRequestServices
             topUp.Status,
             topUp.CreatedAtUtc,
             topUp.ExpiresAtUtc
-        );
+        ));
     }
 }

@@ -1,49 +1,72 @@
-using Ewallet.Application.Repositories;
-using EWallet.Domain.Entities;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Moq;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Microsoft.IdentityModel.Tokens;
 
-namespace Ewallet.IntegrasiTest.Integration.Fixtures;
+namespace Ewallet.IntegrationTests.Fixtures;
 
 public class EwalletApiFactory : WebApplicationFactory<Program>
 {
+    private const string TestIssuer = "Ewallet.Api";
+    private const string TestAudience = "Ewallet.Client";
+    private const string TestSigningKeyRaw = "TestingJwtSigningKeyMinimal32Bytes!!";
+
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        Environment.SetEnvironmentVariable("Jwt__Issuer", TestIssuer);
+        Environment.SetEnvironmentVariable("Jwt__Audience", TestAudience);
+        Environment.SetEnvironmentVariable("Jwt__AccessTokenMinutes", "15");
+        Environment.SetEnvironmentVariable(
+            "Jwt__SigningKeyBase64",
+            Convert.ToBase64String(Encoding.UTF8.GetBytes(TestSigningKeyRaw))
+        );
+
+        var connectionString =
+            Environment.GetEnvironmentVariable("ConnectionStrings__EwalletWeekly8")
+            ?? "Server=localhost;Database=EwalletWeekly8;Trusted_Connection=True;TrustServerCertificate=True;";
+
+        Environment.SetEnvironmentVariable("ConnectionStrings__EwalletWeekly8", connectionString);
+
+        builder.ConfigureAppConfiguration((_, configBuilder) =>
+        {
+            configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:EwalletWeekly8"] = connectionString
+            });
+        });
+
+        return base.CreateHost(builder);
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+    }
 
-        builder.ConfigureTestServices(services =>
+    public string GenerateToken(long userId, string role, string? customSigningKey = null)
+    {
+        var keyBytes = Encoding.UTF8.GetBytes(customSigningKey ?? TestSigningKeyRaw);
+        var key = new SymmetricSecurityKey(keyBytes);
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var claims = new[]
         {
-            var topUpRepositoryMock = new Mock<ITopUpRequest>();
+            new Claim(JwtRegisteredClaimNames.Sub, userId.ToString()),
+            new Claim("role", role)
+        };
 
-            var validTopUp = new TopUpRequests(
-                transactionId: 10,
-                walletId: 1,
-                paymentMethodId: 1,
-                amount: 50_000m,
-                status: "PENDING",
-                providerReference: "",
-                expiresAtUtc: DateTime.UtcNow.AddHours(1),
-                paidAtUtc: null
-            );
+        var token = new JwtSecurityToken(
+            issuer: TestIssuer,
+            audience: TestAudience,
+            claims: claims,
+            expires: DateTime.UtcNow.AddMinutes(15),
+            signingCredentials: creds
+        );
 
-            topUpRepositoryMock
-                .Setup(repo => repo.GetByIdTopUp(1, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(validTopUp);
-
-            topUpRepositoryMock
-                .Setup(repo => repo.GetByIdTopUp(999, It.IsAny<CancellationToken>()))
-                .ReturnsAsync((TopUpRequests?)null);
-
-            topUpRepositoryMock
-                .Setup(repo => repo.GetByIdTopUp(5000, It.IsAny<CancellationToken>()))
-                .ThrowsAsync(new InvalidOperationException("Simulated top-up repository failure"));
-
-            services.RemoveAll<ITopUpRequest>();
-            services.AddScoped<ITopUpRequest>(_ => topUpRepositoryMock.Object);
-        });
+        return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }

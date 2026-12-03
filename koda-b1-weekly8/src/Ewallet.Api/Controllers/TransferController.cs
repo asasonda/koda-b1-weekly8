@@ -1,3 +1,4 @@
+using Ewallet.Application.Common;
 using Ewallet.Application.DTOs;
 using Ewallet.Application.Services;
 using KodaStore.Application.Security;
@@ -30,14 +31,33 @@ public sealed class TransferController : ControllerBase
         try
         {
             var result = await _service.TransferAsync(request, cancellationToken);
-            if (result is null)
+            if (!result.IsSuccess)
             {
-                return Problem(
-                    statusCode: StatusCodes.Status404NotFound,
-                    title: "Wallet tidak ditemukan",
-                    detail: "Wallet pengirim atau penerima tidak ditemukan."
-                );
+                return result.Error!.Type switch
+                {
+                    ResultErrorType.NotFound => Problem(
+                        statusCode: StatusCodes.Status404NotFound,
+                        title: "Data tidak ditemukan",
+                        detail: result.Error.Message
+                    ),
+
+                    ResultErrorType.Conflict => Problem(
+                        statusCode: StatusCodes.Status409Conflict,
+                        title: "Transfer gagal",
+                        detail: result.Error.Message
+                    ),
+
+                    _ => Problem(statusCode: StatusCodes.Status500InternalServerError)
+                };
             }
+            // if (result is null)
+            // {
+            //     return Problem(
+            //         statusCode: StatusCodes.Status404NotFound,
+            //         title: "Wallet tidak ditemukan",
+            //         detail: "Wallet pengirim atau penerima tidak ditemukan."
+            //     );
+            // }
             return Ok(new
             {
                 message = "Transfer berhasil",

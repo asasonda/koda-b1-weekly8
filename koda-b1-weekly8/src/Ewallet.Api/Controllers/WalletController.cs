@@ -26,7 +26,16 @@ public sealed class WalletController : ControllerBase
     public async Task<ActionResult<WalletResponse>> GetByWalletId([FromRoute] long id, CancellationToken cancellationToken)
     {
         var wallets = await _service.GetByIdWalletAsync(id, cancellationToken);
-        return wallets is null ? Problem(statusCode: StatusCodes.Status404NotFound, title:"Data tidak ditemukan") : Ok(wallets);
+        if (!wallets.IsSuccess)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Wallet tidak ditemukan",
+                detail: wallets.Error!.Message
+            );
+        }
+        return Ok(wallets.Value);
+        // return wallets is null ? Problem(statusCode: StatusCodes.Status404NotFound, title:"Data tidak ditemukan") : Ok(wallets);
     }
     
 
@@ -38,7 +47,6 @@ public sealed class WalletController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> TopUp([FromRoute] long walletId, [FromBody] TopUpRequest request, [FromHeader(Name = "Idempotency-Key")] string? rawKey , CancellationToken cancellationToken)
     {
-
         if (!Guid.TryParse(rawKey, out var idempotencyKey) || idempotencyKey == Guid.Empty)
         {
             return BadRequest(new ProblemDetails

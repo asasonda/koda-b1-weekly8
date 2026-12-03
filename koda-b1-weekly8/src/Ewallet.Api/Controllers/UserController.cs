@@ -33,8 +33,17 @@ public sealed class UserController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<UserResponse>>> GetById([FromRoute] long id, CancellationToken cancellationToken)
     {
-        var users = await _service.GetByUserIdAsync(id, cancellationToken);
-        return users is null ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Data tidak ditemukan") : Ok(users);
+        var result = await _service.GetByUserIdAsync(id, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "user tidak ditemukan",
+                detail: result.Error!.Message
+            );
+        }
+        return Ok(result.Value);
+        // return users is null ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Data tidak ditemukan") : Ok(users);
     }
 
 }
